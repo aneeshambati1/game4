@@ -14,6 +14,9 @@ assert.match(html, /<canvas id="gl"[^>]*role="img"[^>]*aria-label=/);
 assert.match(html, /<script src="shaders\.js"><\/script>/);
 assert.match(html, /<script src="main\.js"><\/script>/);
 assert.match(html, /ENTER THE SPHERE/);
+assert.match(html, /id=\"orbitPeriod\">8\.98 d/);
+assert.doesNotMatch(html, /9\.04 d/, 'HUD orbital period must match the live derived 8.98-day value');
+assert.match(html, /AUTO adjusts render scale using CPU submission-time heuristics, not GPU frame-time measurements/);
 assert.match(html, /prefers-reduced-motion:reduce/);
 assert.match(main, /getContext\('webgl2'/);
 assert.match(main, /new Renderer\(gl\)/);
@@ -60,7 +63,15 @@ assert.match(shaders, /for\(int y=-2;y<=2;y\+\+\)for\(int x=-2;x<=2;x\+\+\)/, 's
 assert.match(shaders, /const skyFS|skyFS =/);
 assert.match(shaders, /rayleigh|Rayleigh|betaR/);
 assert.match(shaders, /fresnel/);
-assert.match(shaders, /uResolution/);
+assert.match(shaders, /const fxaaFS/);
+assert.match(shaders, /uEdgeThresholdMin/);
+assert.match(main, /this\.postTarget=createTarget\(gl,w,h,false,false\)/, 'display-referred composite uses a validated RGBA8 intermediate target');
+assert.match(main, /this\.fxaa=program\(gl,SH\.fsVS,SH\.fxaaFS\)/, 'FXAA is a dedicated shader program');
+assert.match(main, /drawFullscreen\(this\.final\);gl\.bindFramebuffer\(gl\.FRAMEBUFFER,null\).*drawFullscreen\(this\.fxaa\)/, 'FXAA runs after tone-mapped composite and writes to the default framebuffer');
+assert.match(shaders, /pow\(max\(col,vec3\(0\.0\)\),vec3\(1\.0\/2\.2\)\)/, 'composite encodes display-referred color before FXAA');
+assert.match(shaders, /vec3 addGrain\(vec3 c\)/, 'film grain is applied after FXAA');
+assert.match(shaders, /if\(range<max\(uEdgeThresholdMin,lmax\*uEdgeThreshold\)\)\{outColor=vec4\(addGrain\(m\),1\.0\);return;\}/, 'grain also remains present on low-contrast pixels');
+assert.doesNotMatch(main, /9\.04/, 'runtime source must not contain the superseded orbital-period value');
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 const duplicateIds = ids.filter((id, i) => ids.indexOf(id) !== i);
