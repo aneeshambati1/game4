@@ -44,7 +44,7 @@ The cinematic target is staged one AU beyond the near-side shell to create a vis
 
 The Earth breakup is a deterministic cinematic model, not an N-body, hydrodynamic or material-fracture simulation. At the specified `1.4e29 W`, the uniform-sphere Earth binding-energy approximation requires about 1,601 seconds. The eight-second strike beat is an editorial compression; eight physical seconds at that power is only `1.12e30 J`. The visible beam is deliberately enlarged for screen readability and is not the theoretical 100–500 m beam spot.
 
-The AUTO quality controller estimates CPU submission time, not GPU execution time. It is not a measured 16.6 ms guarantee. The renderer still creates temporary matrices/vectors and submits some per-object draw calls. GPU instancing reduces repeated batches, but the frame loop is not zero-allocation. The playable flight uses a fixed 120 Hz integration step and a 500× accelerated simulation clock for pacing. There is no true TAA/MSAA, no cascaded shadowing, no global illumination, no accurate local weather simulation and no relativistic flight solver.
+The AUTO quality controller samples GPU execution time asynchronously when `EXT_disjoint_timer_query_webgl2` is supported; otherwise it falls back to CPU submission-time heuristics. It is not a measured 16.6 ms guarantee. The renderer still creates temporary matrices/vectors and submits some per-object draw calls. GPU instancing reduces repeated batches, but the frame loop is not zero-allocation. The playable flight uses a fixed 120 Hz integration step and a 500× accelerated simulation clock for pacing. There is no true TAA/MSAA, no cascaded shadowing, no global illumination, no accurate local weather simulation and no relativistic flight solver.
 
 ## Project files
 
