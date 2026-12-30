@@ -32,7 +32,7 @@ Open `http://localhost:8000` in a modern browser with WebGL2 enabled. Opening `i
 - GPU instancing for traffic, habitat masses, windows, trees, sunlets, emitters and debris fragments.
 - 1,024² single depth shadow map with 5×5 PCF sampling; shadows are disabled in LOW quality. This is not cascaded shadow mapping.
 - Analytic Rayleigh/Mie-style sky scattering and distance haze. This is not a multiple-scattering LUT or a full volumetric renderer.
-- RGBA16F scene target when float colour rendering is supported, RGBA8 fallback otherwise; five-level Karis-weighted bloom downsample, upsample, ACES-style tone mapping, grain, vignette and a lightweight FXAA-style edge filter.
+- RGBA16F scene target when float colour rendering is supported, RGBA8 fallback otherwise; five-level Karis-weighted bloom downsample/upsample, ACES-style tone mapping and vignette in a display-referred composite, followed by a dedicated post-tonemap FXAA-style edge filter and final film grain.
 - Newtonian thrust integration with a bounded 120 Hz fixed-step accumulator, Kepler equation positions for Earth/Moon/Mars, deterministic debris velocities, beam-energy calculations and shell rotation/gravity telemetry.
 - Keyboard, pointer and touch free flight, continuous mobile throttle, approximate habitat/building/shell collision response, reduced-motion shake suppression, sound opt-in, skip/replay/re-entry controls, final fade-to-black and WebGL context-loss messaging.
 
@@ -57,4 +57,4 @@ The AUTO quality controller estimates CPU submission time, not GPU execution tim
 - `SOURCES.md` — constants, formulas and asset provenance.
 - `SELF_AUDIT.md` — gate-by-gate implementation status.
 - `BEAT_AUDIT.md` — programmed beat windows and render-verification status.
-- `tests/` — static contract and mathematical regression checks.
+- `tests/` — static contract and mathematical regression checks, plus an optional software-GLES shader/framebuffer check (`python3 tests/gles-check.py`; requires EGL and GLES 3 libraries).
