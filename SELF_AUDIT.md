@@ -1,35 +1,38 @@
 # SELF AUDIT — IMPLEMENTATION STATUS
 
-**Audit policy:** PASS means the feature is implemented and verified in a relevant runtime test. A source line alone is not visual or performance proof.
+**Audit policy:** a PASS requires both implementation and a relevant runtime check. A source line alone is not proof of a rendered image or a performance target. The checks below distinguish shader/runtime primitives from full browser integration.
 
 | Gate | Status | Evidence | Remaining gap |
 |---|---|---|---|
-| G1 — Squint test | **NOT VERIFIED** | Camera schedule in `main.js` 170–183; typography in `index.html` | No GPU frame capture, so focal hierarchy, negative space and the full-sphere reveal cannot be judged from images. |
-| G2 — One light story | **PARTIAL** | Nearest habitat practicals / exterior key in `main.js` 109–110; GGX response in `shaders.js` 23–32 | No shadow map; lighting direction and penumbra are not shadow-validated. |
-| G3 — HDR / post | **PARTIAL** | `RGBA16F` plus `RGBA8` fallback in `main.js` 73; five bloom levels in `main.js` 75–80; ACES, grain, vignette and FXAA-style filter in `shaders.js` 42–47 | Requires `EXT_color_buffer_float` for half-float scene target; compact FXAA/Karis pyramid, not production TAA/MSAA/compositor. GPU execution unverified. |
-| G4 — Material response | **PARTIAL** | GGX, Fresnel, multi-frequency roughness and micro-bump in `shaders.js` 23–32; hashed shell panels in `main.js` 92–94 | No tangent-space normal maps, explicit edge-wear layer or real cavity-occlusion pass. Palette literals are not fully constrained. |
-| G5 — No visible tiling | **PARTIAL** | Deterministic shell panel gaps in `main.js` 92–94; world-space noise in `shaders.js` 21–22, 27–28 | No visual capture available; no dedicated triplanar/domain-warped material path. |
-| G6 — Grounding / geometry | **FAIL** | Procedural mesh generation in `main.js` 66–71, 91–96; habitat and balcony figure in `main.js` 122–139 | No shadow map/PCF, contact shadow system, systematic bevels, frustum culling or LOD; city geometry is simplified. |
-| G7 — Physics | **PARTIAL** | Named constants and scale in `main.js` 10–36; Kepler solver at 60; SI-scaled planetary radii at 16–22; destruction and debris in 150–168; thrust integration at 201 | Kepler positions are initial conditions, not continuously updated orbital dynamics. Earth target uses disclosed one-AU staging convention. Fragmentation is deterministic art direction, not hydrodynamics/N-body. |
-| G8 — Feel and controls | **PARTIAL** | Cockpit and hand geometry in `main.js` 141–149; eased camera/shake in 170–183; keyboard/pointer/touch handoff in 205; reduced-motion handling in 183; audio hush in 204, 207–208 | Mirror is a stylised inset, not a reflected camera. No motion-blur pass or measured operator lag. Play clock uses an explicit 500x time scale. |
-| G9 — Visual/UI discipline | **PARTIAL** | Five-colour direction in `ART_BIBLE.md`; system-font UI, accessible canvas, responsive controls and reduced-motion CSS in `index.html` | Material literals extend beyond the five swatches; final appearance unreviewed in captures. |
-| G10 — Performance | **FAIL** | Quality selector and render target resize in `main.js` 73–80, 205 | No measured 16.6 ms budget; no instanced submission, frustum culling or meaningful LOD; allocations and draw calls occur in render path. |
-| G11 — Provenance | **PARTIAL** | Constants, formulas, shader and asset provenance in `SOURCES.md`; procedural meshes and shaders in `main.js` / `shaders.js` | No GPU evidence. Beam rod is an enlarged visibility cue, not the physical diffraction spot. |
+| G1 — Squint test | **NOT VERIFIED** | Shot schedule and camera placement `main.js` 198–211; title/credits/end fade `main.js` 226 and `index.html` 24–35 | The available Chromium build cannot create a WebGL2 context (`getContext('webgl2')` returns null). No actual frame sequence was captured, so focal hierarchy, negative space, contrast and the sphere reveal cannot be honestly graded. |
+| G2 — One light story | **PARTIAL** | Light selection `main.js` 134–135; key-light shadow visibility in `shaders.js` 33, 38; analytic interior/exterior sky in `shaders.js` 48–51 | One shadow map and one shadowed key-light term; nearest practicals have no individual shadow maps, no cascades and no penumbra-size model. |
+| G3 — HDR / post | **PASS — pipeline primitives verified** | Half-float / fallback render targets `main.js` 75; five bloom levels and upsample `main.js` 83, 87–90; Karis threshold/downsample `shaders.js` 52–57; ACES-style tone, FXAA-style edge filter, grain and vignette `shaders.js` 58–63 | No temporal AA or MSAA. sRGB output uses a simple gamma approximation. The actual browser frame is not verified. |
+| G4 — Material response | **PARTIAL** | GGX, Fresnel, multi-frequency roughness, procedural bump, cavity modulation and rim term `shaders.js` 28–40; hashed shell panel layout `main.js` 106–112 | No tangent-space normal maps or dedicated geometric edge-wear/cavity-occlusion pass. Some materials are deliberately stylised rather than fully calibrated PBR. |
+| G5 — No visible tiling | **NOT VERIFIED** | Deterministic seeded geometry `main.js` 60–61, 106–112; world-space procedural noise `shaders.js` 28–29, 35–39 | No visual capture. A source-level noise implementation cannot prove that no repeated period is visible at the final camera distances. |
+| G6 — Grounding / geometry | **PARTIAL** | Procedural mesh construction `main.js` 68–74; 1,024² depth target and shadow pass `main.js` 76, 82, 86; 5×5 PCF `shaders.js` 33; instanced habitat batches `main.js` 121–126, 152–164 | One shadow projection, not cascaded; no dedicated contact-shadow pass, systematic bevels, frustum culling or robust geometry LOD. |
+| G7 — Physics | **PARTIAL** | SI constants and scale `main.js` 9–37; Kepler solver `main.js` 62 and time-varying planet positions `main.js` 176–193; beam/target/debris math `main.js` 178–196; Newtonian thrust and fixed-step integration `main.js` 229–231 | Planet destruction is a deterministic cinematic model, not hydrodynamics or N-body fragmentation. Interior detail uses local art-directed units, not AU-scale metre-perfect placement. The target is staged one AU beyond the shell's near-side plane. Ship flight has no complete rotating-frame gravity or atmosphere-drag solver. |
+| G8 — Feel and controls | **PARTIAL** | Cockpit/mirror/hand geometry `main.js` 169–175; eased camera and acceleration-linked shake `main.js` 198–211; keyboard/pointer/touch controls and re-entry/replay `main.js` 234; fixed 120 Hz step `main.js` 36, 231; optional diegetic audio `main.js` 233, 236–237; mobile slider in `index.html` 18–25 | No true motion-blur pass. Rear-view mirror is stylised geometry, not a secondary reflected camera. The 500× simulation-time multiplier is a deliberate arcade/cinematic concession. |
+| G9 — Visual/UI discipline | **PARTIAL** | Five-colour art bible; responsive interface, canvas description, reduced-motion CSS, explicit WebGL2 error and mobile throttle `index.html` 1–43; film cut/final fade logic `main.js` 223–226 | Final rendered aesthetic cannot be reviewed without browser WebGL2. A few material colours are outside the strict five-swatch card. |
+| G10 — Performance | **NOT VERIFIED** | Repeated traffic, building, window, tree, sunlet, emitter and debris geometry submitted as instance batches `main.js` 115–126, 152–164; quality tiers and CPU submission-time adaptive resolution `main.js` 83–90, 234 | No GPU timer/query benchmark or mid-tier mobile profile. No frustum culling, full LOD system or zero-allocation frame loop. CPU submission time is only a heuristic, not GPU frame time. |
+| G11 — Provenance | **PASS — source trace documented** | Constants/formulas and target convention in `SOURCES.md`; procedural geometry `main.js` 68–74, 100–112; shader implementation `shaders.js` 1–69; no imported models, textures, image assets or renderer engine | Visual fidelity is not proven by provenance. The rendered laser rod is deliberately enlarged for legibility and is not the physical 100–500 m diffraction spot. |
 
 ## Verification performed
 
-- `node --check main.js` — PASS.
-- `node --check shaders.js` — PASS.
-- `node tests/static-smoke.mjs` — PASS. Checks HTML/UI contract, renderer resize initialisation order, shader markers, physics relationships and timeline constants. Static only.
-- Local HTTP requests for `index.html` and `main.js` — HTTP 200.
-- Chromium visual run — **NOT VERIFIED**. Headless Chromium did not produce a DOM dump or frame capture in this runtime; shader compilation and rendered images remain uncertified.
-- 16:9 / 21:9 / 4:3 / portrait visual layout — **NOT VERIFIED**.
-- WebGL2-missing overlay — source path present but not runtime-captured.
+- `node --check main.js` — **PASS**.
+- `node --check shaders.js` — **PASS**.
+- `node tests/static-smoke.mjs` — **PASS**. Checks HTML/UI contract, DPR-aware renderer initialisation, projection handoff, instancing hooks and counts, shadow/sky shader markers, 120 Hz flight stepping, mobile throttle wiring, physics constants and the 105-second timeline. Static only.
+- `node tests/math-check.mjs` — **PASS**. Verifies inverse view-projection composition, Kepler one-period closure, one-AU light time, Dyson rim speed, uniform-sphere Earth binding-energy duration and 0.9R rotational-gravity ratio.
+- Software GLES 3.0 shader check using ANGLE / Mesa llvmpipe — **PASS**. `meshVS+meshFS`, `depthVS+depthFS`, `fsVS+skyFS`, `fsVS+downFS`, `fsVS+upFS` and `starVS+starFS` all compile and link. The RGBA16F scene framebuffer and depth-only shadow framebuffer both report `GL_FRAMEBUFFER_COMPLETE` (`0x8CD5`).
+- Full browser app boot — **NOT VERIFIED**. The managed Chromium runtime returns `null` for a WebGL2 context even with SwiftShader/ANGLE flags; the application correctly displays its explicit “WebGL 2 is unavailable” error. The software GLES checks compile the actual shader strings but do not prove that the browser orchestrates the whole scene correctly.
+- 16:9 / 21:9 / 4:3 / portrait visual composition — **NOT VERIFIED**.
+- 16.6 ms GPU budget on mid-tier hardware — **NOT VERIFIED**.
 
-## Next critical production fixes
+## Remaining production blockers
 
-1. Implement a shadow-map pass with PCF and contact grounding.
-2. Implement dedicated exterior/interior Rayleigh–Mie scattering, or keep the simplified haze treatment explicitly labelled.
-3. Use GPU instancing for traffic, shell panels and debris; add frustum culling and geometry LOD, then profile on a mid-tier mobile GPU.
-4. Make Kepler initial conditions drive a continuous orbital model in a consistent reference frame.
-5. Run on a WebGL2-capable browser, capture every beat boundary and two-second samples, then tune framing and material response from the actual frames.
+1. Run the app in an actual WebGL2-capable browser/GPU and capture all beat boundaries plus two-second samples. Review framing and materials from those images.
+2. Add a culling/LOD strategy and GPU timer-query profiling on representative desktop and mobile GPUs.
+3. Add cascaded or split-frustum shadows and true contact grounding if the wide sphere shots require them.
+4. Add proper tangent-space normals/edge wear and a more complete atmosphere integration only where the captured images justify the cost.
+5. Decide whether a motion-blur pass materially improves the two fast beats; it is not currently implemented.
+
+This is a more complete implementation than the first pass, but it is not honestly certifiable as a finished AAA film until the full browser render is visually reviewed.
