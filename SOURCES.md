@@ -34,7 +34,7 @@ Primary values are declared near the top of `main.js`.
 - Shell area: `A = 4 π AU²`.
 - Rim speed for 1g at the shell: `v = sqrt(g₀ AU)`.
 - Angular rate: `ω = v / AU`.
-- Rotation period: `T = 2 π AU / v` (approximately 9.04 days).
+- Rotation period: `T = 2 π AU / v` (approximately 8.98 days for the implemented `g₀ = 9.80665 m/s²` and `R = 1 AU`).
 - Rigid rotation's effective acceleration: `a(r) = ω²r = g₀(r/AU)`. Hence at `0.9 AU`, `a = 0.9g₀`.
 - Light time across 1 AU: `t = AU / c` (approximately 499.0 s).
 - Beam energy: `E = P t`.
