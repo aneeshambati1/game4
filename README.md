@@ -1,6 +1,6 @@
 # THE PURPOSE OF LIFE
 
-A procedural WebGL2 cinematic about a pursued pilot entering a colossal artificial habitat, escaping it, and witnessing its weapon turn toward Earth. The intro is timed for 105 seconds; the title handoff opens a small free-flight exploration mode in the same scene.
+A procedural WebGL2 cinematic about a pursued pilot entering a colossal artificial habitat, escaping it, and witnessing its weapon turn toward Earth. The intro is timed for 105 seconds; the title handoff opens a free-flight exploration mode in the same scene.
 
 ## Run
 
@@ -14,28 +14,47 @@ Open `http://localhost:8000` in a modern browser with WebGL2 enabled. Opening `i
 
 ## Controls
 
-- **ESC** — skip to the title / title handoff.
+- **ESC** — skip to title; in free flight, return to the title handoff.
 - **R** — replay the cinematic from the beginning.
 - **ENTER THE SPHERE** — enter free flight after the title appears.
-- **W / S** — forward / reverse thrust; **A / D** — lateral thrust.
+- **W / S** — forward / reverse thrust; **A / D** — lateral thrust. The S key commands reverse thrust rather than applying artificial drag.
 - **Q / E** — roll; **Space / Ctrl** — vertical thrust; **Shift** — higher thrust.
-- **Pointer drag** — look around while in free flight.
-- On narrow mobile screens, on-screen thrust / brake / strafe controls are shown in free flight.
+- **Pointer drag** — look around in free flight.
+- On narrow mobile screens, on-screen lift/descend and lateral controls appear in free flight, alongside a continuous throttle slider; touch-drag controls the view.
 - **SOUND: ENABLE** starts the synthesised engine bed after a user gesture. Sound is optional.
-- **QUALITY** cycles internal render resolution.
+- **QUALITY** cycles AUTO, LOW and HIGH internal render scales.
+
+## What is implemented
+
+- Handwritten WebGL2 / GLSL ES 3.00 renderer, matrix and camera math.
+- A timed nine-beat cinematic, opening cockpit, shell approach, habitat descent, interior chase, escape, emitter activation, staged planetary strike, debris credits and main title.
+- Procedural nested shell geometry, panels and trusses, 1,024 emitter apertures, artificial sunlets, a curved transit road, water basin, rain-arc infrastructure, habitat towers, illuminated window bands, a small balcony silhouette and 1,200 route-driven traffic craft.
+- GPU instancing for traffic, habitat masses, windows, trees, sunlets, emitters and debris fragments.
+- 1,024² single depth shadow map with 5×5 PCF sampling; shadows are disabled in LOW quality. This is not cascaded shadow mapping.
+- Analytic Rayleigh/Mie-style sky scattering and distance haze. This is not a multiple-scattering LUT or a full volumetric renderer.
+- RGBA16F scene target when float colour rendering is supported, RGBA8 fallback otherwise; five-level Karis-weighted bloom downsample, upsample, ACES-style tone mapping, grain, vignette and a lightweight FXAA-style edge filter.
+- Newtonian thrust integration with a bounded 120 Hz fixed-step accumulator, Kepler equation positions for Earth/Moon/Mars, deterministic debris velocities, beam-energy calculations and shell rotation/gravity telemetry.
+- Keyboard, pointer and touch free flight, continuous mobile throttle, approximate habitat/building/shell collision response, reduced-motion shake suppression, sound opt-in, skip/replay/re-entry controls, final fade-to-black and WebGL context-loss messaging.
+
+## Important physical and visual limitations
+
+The scale factor for the shell and planets is **1 world unit = 1.0e9 metres**. The habitat set is a deliberately art-directed interior detail environment, not a metre-accurate map of an AU-wide shell: local buildings, the road, traffic and the human silhouette are composed in local visual units to remain visible at cinematic camera distances. The HUD's shell gravity uses the declared rigid-rotation gradient, but the free-flight craft does not yet integrate a fully coupled rotating-frame gravity and atmospheric-drag model.
+
+The cinematic target is staged one AU beyond the near-side shell to create a visible beam path. That is an explicit staging convention, since the brief simultaneously defines the shell radius and Earth's orbital radius as 1 AU.
+
+The Earth breakup is a deterministic cinematic model, not an N-body, hydrodynamic or material-fracture simulation. At the specified `1.4e29 W`, the uniform-sphere Earth binding-energy approximation requires about 1,601 seconds. The eight-second strike beat is an editorial compression; eight physical seconds at that power is only `1.12e30 J`. The visible beam is deliberately enlarged for screen readability and is not the theoretical 100–500 m beam spot.
+
+The AUTO quality controller estimates CPU submission time, not GPU execution time. It is not a measured 16.6 ms guarantee. The renderer still creates temporary matrices/vectors and submits some per-object draw calls. GPU instancing reduces repeated batches, but the frame loop is not zero-allocation. The playable flight uses a fixed 120 Hz integration step and a 500× accelerated simulation clock for pacing. There is no true TAA/MSAA, no cascaded shadowing, no global illumination, no accurate local weather simulation and no relativistic flight solver.
 
 ## Project files
 
-- `index.html` — viewport, accessible canvas, loading/error overlays, controls and typography.
-- `main.js` — custom WebGL2 renderer, geometry, camera path, physical constants, simulation, audio and timeline.
-- `shaders.js` — GLSL 300 es mesh/PBR-like lighting and post-process shaders.
-- `ART_BIBLE.md` — creative thesis, references, palette and shot direction.
-- `PRODUCTION.md` — timed beat sheet, execution order, risk plan, cut list and physics receipts.
-- `CUTS.md` — intentionally excluded features.
-- `SOURCES.md` — provenance for physical constants and rendering formulas.
-- `SELF_AUDIT.md` — gate-by-gate status with code references and limitations.
-- `BEAT_AUDIT.md` — authored time windows and render-verification status.
-
-## Important limitations
-
-This is a procedural real-time browser scene, not a film render from a commercial engine. The renderer has a floating-point target when supported, a five-level bloom pyramid, ACES-style tone mapping and a lightweight FXAA pass. It does **not** currently include shadow mapping/PCF, full Rayleigh/Mie LUT scattering, true normal maps, frustum culling, hardware instancing, or a measured 16.6 ms performance guarantee. Planet destruction is an authored cinematic model, not a hydrodynamics or N-body simulation. The 8-second screen event compresses the modelled 1,601.36-second beam-energy interval by approximately 200.17x. See `SELF_AUDIT.md` before treating any quality claim as verified.
+- `index.html` — canvas, accessible UI, loading/error overlay and controls.
+- `main.js` — renderer, geometry, camera, simulation, input, audio and timeline.
+- `shaders.js` — GLSL 300 es material, shadow, sky and post shaders.
+- `ART_BIBLE.md` — thesis, references, palette, lighting and camera direction.
+- `PRODUCTION.md` — exact timeline, build/risk plan, cut list and physics receipts.
+- `CUTS.md` — deliberate feature cuts.
+- `SOURCES.md` — constants, formulas and asset provenance.
+- `SELF_AUDIT.md` — gate-by-gate implementation status.
+- `BEAT_AUDIT.md` — programmed beat windows and render-verification status.
+- `tests/` — static contract and mathematical regression checks.
