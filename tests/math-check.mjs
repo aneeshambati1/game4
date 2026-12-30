@@ -36,6 +36,7 @@ const G=6.67430e-11,c=299792458,g=9.80665,AU=149597870700,M=5.9722e24,R=6.371e6,
 const binding=3*G*M*M/(5*R),beamSeconds=binding/P,vRim=Math.sqrt(g*AU),period=2*Math.PI*AU/vRim;
 assert.ok(Math.abs(AU/c-499.0)<0.2,'1 AU light time changed unexpectedly');
 assert.ok(Math.abs(vRim/299792458-.00404)<1e-5,'shell rim speed does not match specified g');
+assert.ok(Math.abs(period/86400-8.98)<.01,'derived shell rotation period must be approximately 8.98 days');
 assert.ok(Math.abs(beamSeconds-1601.36)<1,'binding-energy duration mismatch');
 assert.ok(Math.abs((g*.9)/g-.9)<1e-12,'rotational gravity gradient mismatch');
-console.log('PASS: inverse view-projection matrix, Kepler period closure and independent physical-constant derivations.');
+console.log(`PASS: inverse view-projection matrix, Kepler period closure and independent physical-constant derivations (shell rotation period ${(period/86400).toFixed(2)} days).`);
