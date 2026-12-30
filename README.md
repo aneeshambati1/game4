@@ -1,6 +1,6 @@
 # THE PURPOSE OF LIFE
 
-A procedural WebGL2 cinematic about a pursued pilot entering a colossal artificial habitat, escaping it, and witnessing its weapon turn toward Earth. The intro is timed for 105 seconds; the title handoff opens a free-flight exploration mode in the same scene.
+A procedural WebGL2 cinematic about a pursued pilot entering a colossal artificial habitat, escaping it, and witnessing its weapon turn toward Earth. The nine-beat intro plays in 25 seconds. Its authored 105-second shot timeline is proportionally compressed, preserving the chase, habitat descent, escape, planetary strike, debris sequence and title handoff; the title then opens free-flight exploration in the same scene.
 
 ## Run
 
@@ -27,7 +27,7 @@ Open `http://localhost:8000` in a modern browser with WebGL2 enabled. Opening `i
 ## What is implemented
 
 - Handwritten WebGL2 / GLSL ES 3.00 renderer, matrix and camera math.
-- A timed nine-beat cinematic, opening cockpit, shell approach, habitat descent, interior chase, escape, emitter activation, staged planetary strike, debris credits and main title.
+- A 25-second playback of the authored nine-beat cinematic, opening cockpit, shell approach, habitat descent, interior chase, escape, emitter activation, staged planetary strike, debris credits and main title.
 - Procedural nested shell geometry, panels and trusses, 1,024 emitter apertures, artificial sunlets, a curved transit road, water basin, rain-arc infrastructure, habitat towers, illuminated window bands, a small balcony silhouette and 1,200 route-driven traffic craft.
 - GPU instancing for traffic, habitat masses, windows, trees, sunlets, emitters and debris fragments.
 - 1,024² single depth shadow map with 5×5 PCF sampling; shadows are disabled in LOW quality. This is not cascaded shadow mapping.
