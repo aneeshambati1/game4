@@ -1,0 +1,53 @@
+/* Procedural shader library. All surfaces, atmosphere and post effects are generated at runtime. */
+window.SHADERS = (() => {
+const meshVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPosition;
+layout(location=1) in vec3 aNormal;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+uniform mat3 uNormalMatrix;
+out vec3 vWorld;
+out vec3 vNormal;
+out vec3 vLocal;
+void main(){ vec4 w=uModel*vec4(aPosition,1.0); vWorld=w.xyz; vNormal=normalize(uNormalMatrix*aNormal); vLocal=aPosition; gl_Position=uViewProj*w; }`;
+const meshFS = `#version 300 es
+precision highp float;
+in vec3 vWorld; in vec3 vNormal; in vec3 vLocal;
+uniform vec3 uCamera; uniform vec3 uColor; uniform vec4 uParams;
+uniform vec4 uLightPos[4]; uniform vec3 uLightCol[4]; uniform int uLightCount;
+uniform float uTime; uniform float uOpacity;
+out vec4 outColor;
+float h(vec3 p){p=fract(p*0.3183099+vec3(.1,.2,.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 fresnel(float c,vec3 f0){return f0+(1.0-f0)*pow(1.0-c,5.0);}
+float D_GGX(float nh,float a){float a2=a*a;float d=nh*nh*(a2-1.0)+1.0;return a2/(3.14159265*d*d+1e-6);}
+float G_Schlick(float nv,float k){return nv/(nv*(1.0-k)+k+1e-6);}
+void main(){
+ vec3 N=normalize(vNormal), V=normalize(uCamera-vWorld); if(uParams.w>1.5){float wx=sin(vWorld.x*.34+uTime*1.3)*.045;float wz=cos(vWorld.z*.29-uTime*.9)*.05;N=normalize(N+vec3(wx,0.0,wz));} float rough=clamp(uParams.x,0.055,1.0); float metal=clamp(uParams.y,0.0,1.0); float emit=uParams.z;
+ float macro=noise3(vWorld*.055), micro=noise3(vWorld*3.7); rough=clamp(rough+(macro-.5)*.22+(micro-.5)*.055,.045,1.0);
+ vec3 albedo=uColor*(.78+.35*macro); vec3 f0=mix(vec3(.04),albedo,metal); vec3 Lo=vec3(0.0); float nv=max(dot(N,V),.001); vec3 F;
+ for(int i=0;i<4;i++){if(i>=uLightCount)break;vec3 delta=uLightPos[i].xyz-vWorld;float d=length(delta);vec3 L=delta/max(d,.001);vec3 H=normalize(V+L);float nl=max(dot(N,L),0.0), nh=max(dot(N,H),0.0), vh=max(dot(V,H),0.0);float att=1.0/(1.0+.0018*d+.000012*d*d);float a=rough*rough;float D=D_GGX(nh,a);float k=(rough+1.0)*(rough+1.0)/8.0;float G=G_Schlick(nv,k)*G_Schlick(max(nl,.001),k);F=fresnel(vh,f0);vec3 spec=(D*G*F)/(4.0*nv*max(nl,.001)+.001);vec3 kd=(1.0-F)*(1.0-metal);Lo+=(kd*albedo/3.14159265+spec)*uLightCol[i]*nl*att;}
+ float bump=(noise3(vWorld*8.0)-.5)*.035+(noise3(vWorld*31.0)-.5)*.012;N=normalize(N+vec3(bump,bump*.7,-bump));float cavity=clamp(noise3(vWorld*1.25)*.23+.77,.5,1.0);vec3 ambient=albedo*(.018+.035*max(N.y,0.0))*cavity;vec3 color=ambient+Lo+uColor*emit;float rim=pow(1.0-max(dot(N,V),0.0),3.2);color+=uColor*rim*uParams.w;
+ outColor=vec4(color,uOpacity);
+}`;
+const fsVS = `#version 300 es
+precision highp float; layout(location=0) in vec2 aPosition; out vec2 vUv; void main(){vUv=aPosition*.5+.5;gl_Position=vec4(aPosition,0.0,1.0);}`;
+const downFS = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uSource; uniform vec2 uTexel; uniform float uThreshold; uniform float uKaris; out vec4 outColor;
+void main(){vec3 c=vec3(0);float sum=0.0;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec3 s=texture(uSource,vUv+vec2(float(x),float(y))*uTexel).rgb;float w=1.0/(1.0+dot(s,vec3(.2126,.7152,.0722))*uKaris);c+=s*w;sum+=w;}c/=max(sum,.001);float l=max(max(c.r,c.g),c.b);c*=max(l-uThreshold,0.0)/max(l,.0001);outColor=vec4(c,1.0);}`;
+const upFS = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uLow; uniform sampler2D uHigh; uniform vec2 uLowTexel; uniform float uStrength; out vec4 outColor;
+void main(){vec3 low=texture(uLow,vUv).rgb;vec3 high=texture(uHigh,vUv).rgb;vec3 blur=(texture(uLow,vUv+vec2(uLowTexel.x,0)).rgb+texture(uLow,vUv-vec2(uLowTexel.x,0)).rgb+texture(uLow,vUv+vec2(0,uLowTexel.y)).rgb+texture(uLow,vUv-vec2(0,uLowTexel.y)).rgb)*.25;outColor=vec4(high+(low*.6+blur*.4)*uStrength,1.0);}`;
+const finalFS = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uScene; uniform sampler2D uBloom; uniform float uTime; uniform float uBloomStrength; uniform float uVignette; uniform float uAberration; uniform vec2 uResolution; out vec4 outColor;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.0,1.0);}float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 sourceAt(vec2 uv){return texture(uScene,uv).rgb+texture(uBloom,uv).rgb*uBloomStrength;}
+void main(){vec2 px=1.0/max(uResolution,vec2(1.0));vec3 m=sourceAt(vUv),nw=sourceAt(vUv+vec2(-1.0,-1.0)*px),ne=sourceAt(vUv+vec2(1.0,-1.0)*px),sw=sourceAt(vUv+vec2(-1.0,1.0)*px),se=sourceAt(vUv+vec2(1.0,1.0)*px);float lM=luma(m),lMin=min(lM,min(min(luma(nw),luma(ne)),min(luma(sw),luma(se)))),lMax=max(lM,max(max(luma(nw),luma(ne)),max(luma(sw),luma(se))));vec2 dir=vec2(-((luma(nw)+luma(ne))-(luma(sw)+luma(se))),((luma(nw)+luma(sw))-(luma(ne)+luma(se))));float reduce=max((luma(nw)+luma(ne)+luma(sw)+luma(se))*.03125,.0078125);float rcp=1.0/(min(abs(dir.x),abs(dir.y))+reduce);dir=clamp(dir*rcp,vec2(-8.0),vec2(8.0))*px;vec3 a=.5*(sourceAt(vUv+dir*(1.0/3.0-.5))+sourceAt(vUv+dir*(2.0/3.0-.5)));vec3 b=a*.5+.25*(sourceAt(vUv+dir*-.5)+sourceAt(vUv+dir*.5));vec3 filtered=(luma(b)<lMin||luma(b)>lMax)?a:b;vec2 d=(vUv-.5)*uAberration;vec3 col;col.r=sourceAt(vUv+d).r;col.g=filtered.g;col.b=sourceAt(vUv-d).b;col=aces(col);float vig=1.0-uVignette*smoothstep(.25,.78,length(vUv-.5));col*=vig;float grain=(hash(gl_FragCoord.xy+uTime)-.5)*.012;col=pow(max(col+grain,vec3(0.0)),vec3(1.0/2.2));outColor=vec4(col,1.0);}`;
+const starVS = `#version 300 es
+precision highp float; layout(location=0) in vec3 aPosition; layout(location=1) in float aSize; uniform mat4 uViewProj; uniform float uTime; out float vTwinkle; void main(){gl_Position=uViewProj*vec4(aPosition,1.0);gl_PointSize=clamp(aSize*(260.0/max(1.0,gl_Position.w)),1.0,4.0);vTwinkle=.65+.35*sin(uTime*1.7+aPosition.x*19.0);}`;
+const starFS = `#version 300 es
+precision highp float; in float vTwinkle; out vec4 outColor; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=1.0-smoothstep(.12,.5,d);outColor=vec4(vec3(.62,.78,.84)*(0.55+vTwinkle*.7),a);}`;
+return {meshVS,meshFS,fsVS,downFS,upFS,finalFS,starVS,starFS};
+})();
