@@ -56,7 +56,7 @@ All renderer and shader code is authored in this repository; the following sourc
 - ACES fitted tone curve: Narkowicz, “ACES Filmic Tone Mapping Curve” (2015): https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/
 - Shadow map depth comparison and texture sampling use WebGL2 core depth-texture and sampler comparison behaviour; 5×5 PCF taps are handwritten in `shaders.js`.
 - Analytic sky uses Rayleigh and Mie phase-function shapes and exponential optical-depth approximations; there are no precomputed transmittance or multiple-scattering LUTs.
-- The final edge filter is a lightweight FXAA-style luma-neighbour approximation, not NVIDIA FXAA 3.11.
+- The final edge filter is a dedicated post-tonemap FXAA-style luma-neighbour pass over the gamma-encoded composite; film grain is added after filtering. It is a lightweight approximation, not NVIDIA FXAA 3.11.
 - The laser rod is deliberately enlarged as an emissive visual cue; its render radius is not the physical 100–500 m diffraction spot.
 
 ## Licensing
