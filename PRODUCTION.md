@@ -7,10 +7,10 @@ The runtime is 105.000 seconds. Beat ranges are half-open: the outgoing beat own
 |---|---:|---:|---:|---|---|
 | 01 — The Chase | 0.000 | 10.000 | 10.000 s | First-person cockpit, low-frequency acceleration shake, rear pursuit geometry | The pilot is being pursued; the cockpit anchors the POV |
 | 02 — The Approach | 10.000 | 25.000 | 15.000 s | Stabilised eased dolly, star eclipsed by the shell | A structure too large to parse at first glance |
-| 03 — Descent | 25.000 | 45.000 | 20.000 s | Continuous spline-like glide down the habitat canyon | Streets, traffic, sunlets, three biomes and a human scale cue |
+| 03 — Descent | 25.000 | 45.000 | 20.000 s | Continuous eased low-altitude glide down the habitat canyon | Streets, traffic, sunlets, three biomes and a human scale cue |
 | 04 — Acceleration | 45.000 | 55.000 | 10.000 s | Inertial chase, quick strafe and occlusion through a service arch | The pursuers have entered the inhabited space |
 | 05 — Escape | 55.000 | 65.000 | 10.000 s | Wide pull-back, then a locked hold | The complete shell and its wound, with Earth as a scale reference |
-| 06 — The Charge | 65.000 | 72.000 | 7.000 s | Emitter cross-cut and visible beam propagation | The shell is deliberately aligning a weapon |
+| 06 — The Charge | 65.000 | 72.000 | 7.000 s | Wide exterior composition with sequential emitter phase-up and visible beam propagation | The shell is deliberately aligning a weapon |
 | 07 — The Strike | 72.000 | 80.000 | 8.000 s | Locked wide observation; staged target animation | Seam, atmospheric ignition, ejecta, fracture, fragmentation and shock shell |
 | 08 — Debris Drift | 80.000 | 95.000 | 15.000 s | Slow drift among fragments; title cards are composited | Matter remains in frame; three opening credit cards pass without hard cuts |
 | 09 — Main Title | 95.000 | 105.000 | 10.000 s | Almost locked; final fragment clears; restrained title fade | THE PURPOSE OF LIFE and Asterion Pictures production credit |
@@ -25,7 +25,7 @@ Credit timing within Beat 8: card 1 80.800–84.400; card 2 85.400–89.000; car
 5. **Hero dressing:** shell aperture wound, axial spine, curved transit street, backlit balcony figure, artificial sunlets and traffic paths.
 6. **Chase and escape:** cockpit geometry, pursuit silhouettes, interior pursuit, breach and locked wide.
 7. **Destruction and edit:** laser phase-up, propagating beam, five distinct target stages, debris drift and credit typography.
-8. **Playable handoff:** same world, mouse-look and keyboard Newtonian flight, speed/thrust/gravity telemetry.
+8. **Playable handoff:** same world, pointer/touch look, keyboard/touch Newtonian flight, a continuous mobile throttle and speed/thrust/gravity telemetry. Flight integrates at a bounded 120 Hz fixed step while the displayed simulation clock is accelerated 500× for playability.
 9. **Production pass:** responsive composition, reduced-motion mode, keyboard skip/restart, audio opt-in, error paths, performance tiers and audits.
 
 ## 3. Risk list
@@ -40,7 +40,7 @@ Credit timing within Beat 8: card 1 80.800–84.400; card 2 85.400–89.000; car
 - No physically exhaustive planet hydrodynamics or N-body fragmentation solver; use a deterministic staged cinematic approximation and disclose energy/time compression.
 - No photorealistic humans, face animation, voice-over or dialogue; human life is represented by silhouettes and environmental behaviour.
 - No downloaded models, texture packs, fonts, music, skyboxes or image assets; all visual assets are procedural and all sound is synthesised in WebAudio.
-- No mobile virtual thumbstick in the first playable cut; touch uses pointer-look and on-screen thrust only if device testing shows it is necessary. Keyboard and pointer remain documented.
+- No mobile virtual analogue stick in this cut; touch uses drag-look, discrete lift/descend/strafe buttons and a continuous throttle slider. A more elaborate thumbstick is held back until touch testing demonstrates a need.
 - No claims of hardware-agnostic 60 fps, full PBR global illumination, cascaded shadows or true TAA until implemented and measured.
 
 ## 5. Physics and cinematic compression receipts
@@ -62,4 +62,4 @@ These constants describe the fictional Dyson engineering premise, not a claim th
 - **Cut rule:** remove any embellishment that competes with the shell, the human scale cue, the strike stages or the title.
 
 ## 7. Current verification state
-This document defines the production target, not a claim that all gates have passed. See `SELF_AUDIT.md` and `BEAT_AUDIT.md` for the current code-backed result. The implementation must not be described as fully AAA, physically complete or production-ready until the audits and browser checks support those claims.
+Static checks, mathematical regression tests and independent GLES shader/framebuffer checks now pass. Full WebGL2 browser playback and image-based review remain unavailable in this runtime. See `SELF_AUDIT.md` and `BEAT_AUDIT.md` for the exact split between verified implementation and unverified visuals. The implementation must not be described as fully AAA, physically complete or production-ready until the audits and browser checks support those claims.
