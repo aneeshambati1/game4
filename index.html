@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d10">
+<title>THE PURPOSE OF LIFE — A Dyson Sphere Film</title>
+<style>
+:root{color-scheme:dark;--ink:#a8b9be;--muted:#8b8173;--cyan:#3f7776;--red:#c65345;--line:rgba(168,185,190,.25)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d10;color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}#stage{position:fixed;inset:0;background:#090d10}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}#overlay{position:absolute;inset:0;pointer-events:none}#topline{position:absolute;top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(168,185,190,.58)}#filmMark{font-weight:650;letter-spacing:.32em}#telemetry{position:absolute;left:26px;bottom:25px;min-width:230px;padding:12px 14px;border-left:1px solid rgba(63,119,118,.65);background:linear-gradient(90deg,rgba(5,15,19,.72),rgba(5,15,19,0));font:10px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;color:rgba(168,185,190,.76);text-shadow:0 1px 8px #000}#telemetry strong{color:#d8b27a;font-weight:500}#beatName{position:absolute;right:26px;bottom:27px;text-align:right;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:rgba(168,185,190,.42)}#timeline{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(170,205,210,.13)}#timelineFill{height:100%;width:0;background:rgba(138,221,219,.85);box-shadow:0 0 14px rgba(110,220,220,.5)}#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#03080b;z-index:5;transition:opacity .9s ease}#loadingInner{width:min(480px,82vw)}#loadingTitle{font-size:11px;letter-spacing:.38em;text-transform:uppercase;margin-bottom:18px;color:#a8b9be}#loadingSub{font:10px/1.8 ui-monospace,monospace;color:#8b8173;min-height:98px;white-space:pre-line}#loadTrack{height:1px;background:#22373b;margin-top:20px}#loadBar{height:100%;width:0;background:#3f7776;transition:width .35s ease}#error{display:none;position:absolute;z-index:9;inset:0;background:#090d10;padding:12vh 10vw;color:#f2d3d0;font:14px/1.7 ui-monospace,monospace}#cinemaTitle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;opacity:0;transition:opacity .8s ease;letter-spacing:.24em;text-shadow:0 0 22px rgba(160,220,220,.15)}#cinemaTitle .main{font-size:clamp(23px,4.1vw,54px);font-weight:430;letter-spacing:.25em;white-space:nowrap}#cinemaTitle .sub{font-size:10px;letter-spacing:.32em;margin-top:21px;color:rgba(168,185,190,.72)}#creditCard{position:absolute;left:0;right:0;top:43%;text-align:center;opacity:0;transition:opacity .8s ease;text-transform:uppercase;letter-spacing:.23em}#creditCard .major{font-size:clamp(11px,1.5vw,16px);font-weight:450;color:rgba(216,178,122,.92)}#creditCard .minor{font-size:9px;margin-top:12px;color:rgba(139,129,115,.58);letter-spacing:.19em}#enter{pointer-events:auto;position:absolute;left:50%;bottom:7.5%;transform:translateX(-50%);padding:15px 24px;border:1px solid rgba(63,119,118,.48);background:rgba(5,15,18,.72);color:#a8b9be;font:10px ui-monospace,monospace;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity .5s,border-color .2s,background .2s}#enter:hover{border-color:#d8b27a;background:rgba(17,42,44,.85)}#controls{position:absolute;right:24px;top:58px;text-align:right;font:9px/1.8 ui-monospace,monospace;letter-spacing:.11em;color:rgba(168,185,190,.55);opacity:0}#modeTag{position:absolute;left:26px;top:57px;font:9px ui-monospace,monospace;letter-spacing:.22em;color:rgba(168,185,190,.55);opacity:0}#sound{pointer-events:auto;position:absolute;right:24px;bottom:24px;border:0;background:transparent;color:rgba(168,185,190,.5);font:9px ui-monospace,monospace;letter-spacing:.2em;cursor:pointer;pointer-events:auto}#sound:hover{color:#d8b27a}#introHint{position:absolute;top:48%;left:0;right:0;text-align:center;font:9px ui-monospace,monospace;letter-spacing:.35em;color:rgba(168,185,190,.32);opacity:0;transition:opacity .8s}#quality{pointer-events:auto;position:absolute;right:25px;top:20px;border:0;background:transparent;color:rgba(168,185,190,.55);font:9px ui-monospace,monospace;letter-spacing:.16em;cursor:pointer}
+#skip{pointer-events:auto;position:absolute;right:142px;top:20px;border:0;background:transparent;color:rgba(168,185,190,.55);font:9px ui-monospace,monospace;letter-spacing:.16em;cursor:pointer}
+#skip:hover,#quality:hover{color:#d8b27a}
+#touchFlight{display:none;position:absolute;right:14px;bottom:52px;grid-template-columns:repeat(2,minmax(68px,1fr));gap:6px;pointer-events:auto}
+#touchFlight button{border:1px solid rgba(168,185,190,.4);background:rgba(9,13,16,.72);color:#a8b9be;padding:12px 9px;font:9px ui-monospace,monospace;letter-spacing:.12em;touch-action:none}
+#touchFlight button.active{border-color:#d8b27a;color:#d8b27a;background:rgba(42,35,25,.82)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}#error button{margin-top:24px;background:none;border:1px solid #7c9997;color:#d7efed;padding:10px 15px}
+@media(max-width:700px){#touchFlight{bottom:54px}#skip{right:116px;top:14px;font-size:8px}#topline{top:14px;left:14px;right:14px;font-size:8px}#telemetry{left:13px;bottom:14px;min-width:170px;font-size:9px;padding:8px}#beatName{right:14px;bottom:15px;font-size:8px}#controls{right:14px;top:44px;font-size:8px}#modeTag{left:14px;top:43px}#sound{right:13px;bottom:11px}#quality{right:13px;top:14px}#cinemaTitle .main{letter-spacing:.12em;white-space:normal;padding:0 10px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl" role="img" aria-label="A first-person cinematic flight through a vast artificial habitat shell, followed by a distant planetary strike and title sequence."></canvas>
+<div id="overlay">
+  <div id="topline"><div id="filmMark">Asterion Pictures</div><div>Deep-space archive / 07</div></div>
+  <div id="modeTag">CINEMATIC SEQUENCE</div>
+  <div id="telemetry">SYS <strong id="sys">ONLINE</strong><br>V <strong id="vel">0.0 km/s</strong><br>THR <strong id="thr">0%</strong><br>GRAVITY <strong id="grav">—</strong><br><span id="beamRead">ARRAY: STANDBY</span></div>
+  <div id="beatName">01 / THE CHASE</div>
+  <div id="controls">W A S D — FLIGHT<br>Q / E — ROLL<br>SHIFT — BOOST<br>POINTER — LOOK<br>ESC — SKIP / R — REPLAY</div>
+  <div id="touchFlight" aria-label="Touch flight controls"><button type="button" data-key="KeyW">THRUST</button><button type="button" data-key="KeyS">BRAKE</button><button type="button" data-key="KeyA">LEFT</button><button type="button" data-key="KeyD">RIGHT</button></div>
+  <div id="introHint">A SIGNAL HAS FOUND YOU</div>
+  <div id="creditCard"><div class="major" id="creditMajor"></div><div class="minor" id="creditMinor"></div></div>
+  <div id="cinemaTitle"><div class="main">THE PURPOSE OF LIFE</div><div class="sub">AN ASTERION PICTURES PRODUCTION</div></div>
+  <button id="enter">ENTER THE SPHERE</button>
+  <button id="sound">SOUND: ENABLE</button>
+  <button id="quality">QUALITY: AUTO</button>
+  <button id="skip" aria-label="Skip cinematic to title; Escape">SKIP / ESC</button>
+  <div id="timeline"><div id="timelineFill"></div></div>
+</div>
+<div id="loading"><div id="loadingInner"><div id="loadingTitle">ASTERION / SYSTEMS INITIALISING</div><div id="loadingSub">Allocating flight computer…</div><div id="loadTrack"><div id="loadBar"></div></div></div></div>
+<div id="error"><h2>RENDERER INITIALISATION FAILED</h2><p id="errorText">This experience requires WebGL 2.</p><button onclick="location.reload()">RETRY</button></div>
+</div>
+<script src="shaders.js"></script><script src="main.js"></script>
+</body></html>
