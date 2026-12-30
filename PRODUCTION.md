@@ -20,7 +20,7 @@ Credit timing within Beat 8: card 1 80.800–84.400; card 2 85.400–89.000; car
 ## 2. Build order
 1. **Grey-box survivable cut:** WebGL2 context, camera, hand-written matrix math, sphere silhouette, one key light, one pursuit craft, exact timeline, and visible error state. This is the minimum that can be shown if later work fails.
 2. **Light pass:** establish key, shell bounce, artificial practicals, and depth haze before surface embellishment.
-3. **Render pipeline:** floating-point scene target when supported, five-level bloom downsample/upsample, ACES tone mapping, grain and vignette. Fall back to RGBA8 when float renderability is unavailable.
+3. **Render pipeline:** floating-point scene target when supported, validated RGBA8 display-referred composite target, five-level bloom downsample/upsample, ACES tone mapping and vignette, a separate post-tonemap FXAA pass, then final film grain. Fall back to RGBA8 when float renderability is unavailable.
 4. **Materials:** roughness variation, procedural mottling, micro-bump, emissive practicals and aged panel treatment.
 5. **Hero dressing:** shell aperture wound, axial spine, curved transit street, backlit balcony figure, artificial sunlets and traffic paths.
 6. **Chase and escape:** cockpit geometry, pursuit silhouettes, interior pursuit, breach and locked wide.
@@ -62,4 +62,4 @@ These constants describe the fictional Dyson engineering premise, not a claim th
 - **Cut rule:** remove any embellishment that competes with the shell, the human scale cue, the strike stages or the title.
 
 ## 7. Current verification state
-Static checks, mathematical regression tests and independent GLES shader/framebuffer checks now pass. Full WebGL2 browser playback and image-based review remain unavailable in this runtime. See `SELF_AUDIT.md` and `BEAT_AUDIT.md` for the exact split between verified implementation and unverified visuals. The implementation must not be described as fully AAA, physically complete or production-ready until the audits and browser checks support those claims.
+Static checks, mathematical regression tests and the repository GLES shader/framebuffer check (`python3 tests/gles-check.py`) now pass, including the RGBA8 post-process target introduced for post-tonemap FXAA. Full WebGL2 browser playback and image-based review remain unavailable in this runtime. See `SELF_AUDIT.md` and `BEAT_AUDIT.md` for the exact split between verified implementation and unverified visuals. The implementation must not be described as fully AAA, physically complete or production-ready until the audits and browser checks support those claims.
