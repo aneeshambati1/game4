@@ -1,0 +1,54 @@
+name: Game4 quality gates
+
+on:
+  push:
+    branches:
+      - main
+      - feat/dyson-cinematic-intro
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static, math and GLES checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install software GLES runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgles2 libgl1-mesa-dri
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check main.js
+          node --check shaders.js
+
+      - name: Run static contract checks
+        run: node tests/static-smoke.mjs
+
+      - name: Run physics and orbital regression checks
+        run: node tests/math-check.mjs
+
+      - name: Compile all shaders and validate render targets
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: surfaceless
+        run: python3 tests/gles-check.py
